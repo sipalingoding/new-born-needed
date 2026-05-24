@@ -852,14 +852,10 @@ export default function KebutuhanApp() {
             />
           ))}
 
-          {!loading && (
-            <button className="kn-reset" onClick={resetData}>
-              <Icon name="spark" size={14} tint="#9a8b80" />
-              <span>Kembalikan ke data spreadsheet</span>
-            </button>
-          )}
-
-          <div className="kn-foot-sig">dibuat dengan ♡ untuk si kecil</div>
+          <div className="kn-foot-photo-wrap">
+            <img src="/dede.jpeg" alt="dede tersayang" className="kn-foot-photo" />
+            <div className="kn-foot-sig">dibuat dengan ❤️ untuk karima sayang</div>
+          </div>
         </div>
       </div>
 

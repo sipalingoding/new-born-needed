@@ -545,13 +545,29 @@ body {
 }
 .kn-reset:hover { color: var(--ink-soft); }
 
+.kn-foot-photo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  padding-bottom: 8px;
+}
+
+.kn-foot-photo {
+  width: 100%;
+  max-width: 320px;
+  border-radius: 24px;
+  box-shadow: 0 8px 32px rgba(78, 53, 36, 0.14), 0 0 0 1px rgba(201,123,92,0.12);
+  display: block;
+}
+
 .kn-foot-sig {
   text-align: center;
   font-family: var(--font-fraunces);
   font-style: italic;
-  font-size: 13px;
-  color: var(--muted);
-  margin-top: 4px;
+  font-size: 14px;
+  color: var(--ink-soft);
   padding-bottom: 4px;
 }
 
