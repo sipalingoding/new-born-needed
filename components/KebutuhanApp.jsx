@@ -157,6 +157,121 @@ function ConfirmModal({ open, onClose, onConfirm, itemName }) {
   );
 }
 
+// ─── Confirm delete category ─────────────────────────────────
+function ConfirmCategoryModal({ open, onClose, onConfirm, catName, itemCount }) {
+  if (!open) return null;
+  return (
+    <div className="kn-modal-backdrop" onClick={onClose}>
+      <div className="kn-modal kn-modal-sm" onClick={(e) => e.stopPropagation()}>
+        <div className="kn-confirm-icon">
+          <Icon name="trash" size={28} tint="#D9858A" soft="rgba(217,133,138,0.18)" />
+        </div>
+        <div className="kn-confirm-title">Hapus kategori?</div>
+        <div className="kn-confirm-sub">
+          "{catName}"{itemCount > 0 ? ` beserta ${itemCount} item di dalamnya` : ""} akan dihapus permanen.
+        </div>
+        <div className="kn-modal-actions">
+          <button className="kn-btn kn-btn-ghost" onClick={onClose}>Batal</button>
+          <button className="kn-btn kn-btn-danger" onClick={onConfirm}>Hapus</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Category create modal ───────────────────────────────────
+const CAT_ICONS = ["star", "moon", "heart", "bag", "basket", "bottle", "kit", "shirt", "soap", "bath", "diaper", "drawer", "carrier", "pad", "towel", "calendar", "spark", "brush", "blanket", "mat"];
+const CAT_TINTS = ["#E8B4A0", "#D4A574", "#A3C4BC", "#D9858A", "#9BAFD9", "#C8B6E0", "#88B8B4", "#B8A88A", "#8FA68E", "#F0C8B0", "#A8C5DA", "#D4B896"];
+
+function CategoryModal({ open, onClose, onSave }) {
+  const [name, setName] = useState("");
+  const [tagline, setTagline] = useState("");
+  const [icon, setIcon] = useState("star");
+  const [tint, setTint] = useState("#C8B6E0");
+
+  useEffect(() => {
+    if (open) { setName(""); setTagline(""); setIcon("star"); setTint("#C8B6E0"); }
+  }, [open]);
+
+  if (!open) return null;
+
+  return (
+    <div className="kn-modal-backdrop" onClick={onClose}>
+      <div className="kn-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="kn-modal-handle" />
+        <div className="kn-modal-head">
+          <div>
+            <div className="kn-modal-eyebrow" style={{ color: tint }}>Kategori baru</div>
+            <div className="kn-modal-title">Tambah kategori</div>
+          </div>
+          <button className="kn-icon-btn" onClick={onClose} aria-label="tutup">
+            <Icon name="x" size={20} tint="#5b4a40" />
+          </button>
+        </div>
+
+        <div className="kn-form">
+          <label className="kn-field">
+            <span>Nama kategori</span>
+            <input className="kn-input" value={name} onChange={(e) => setName(e.target.value)}
+              placeholder="Contoh: Mainan Edukasi" autoFocus />
+          </label>
+          <label className="kn-field">
+            <span>Deskripsi singkat <span style={{ fontWeight: 400, opacity: 0.6 }}>(opsional)</span></span>
+            <input className="kn-input" value={tagline} onChange={(e) => setTagline(e.target.value)}
+              placeholder="Contoh: stimulasi tumbuh kembang" />
+          </label>
+
+          <div className="kn-field">
+            <span>Warna</span>
+            <div className="kn-color-grid">
+              {CAT_TINTS.map((t) => (
+                <button key={t} className={"kn-color-swatch" + (tint === t ? " selected" : "")}
+                  style={{ background: t, boxShadow: tint === t ? `0 0 0 2px #fff, 0 0 0 4px ${t}` : "none" }}
+                  onClick={() => setTint(t)} aria-label={t} />
+              ))}
+            </div>
+          </div>
+
+          <div className="kn-field">
+            <span>Ikon</span>
+            <div className="kn-icon-grid">
+              {CAT_ICONS.map((ic) => (
+                <button key={ic} className={"kn-icon-pick" + (icon === ic ? " selected" : "")}
+                  style={icon === ic ? { background: tint + "33", borderColor: tint } : {}}
+                  onClick={() => setIcon(ic)}>
+                  <Icon name={ic} size={22} tint={icon === ic ? tint : "#9a8b80"} />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="kn-total-preview" style={{ background: tint + "20", borderColor: tint + "55" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{ width: 36, height: 36, borderRadius: 11, background: tint + "33",
+                display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <Icon name={icon} size={22} tint={tint} />
+              </div>
+              <div>
+                <div style={{ fontWeight: 600, fontSize: 14, color: "var(--ink)" }}>{name || "Nama kategori"}</div>
+                {tagline && <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 1 }}>{tagline}</div>}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="kn-modal-actions">
+          <button className="kn-btn kn-btn-ghost" onClick={onClose}>Batal</button>
+          <button className="kn-btn kn-btn-primary" disabled={!name.trim()}
+            onClick={() => onSave({ name: name.trim(), tagline: tagline.trim(), icon, tint })}>
+            <Icon name="check" size={18} tint="#fff" />
+            Buat kategori
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Item row ───────────────────────────────────────────────
 function ItemRow({ item, tint, onEdit, onDelete, onToggleBought }) {
   const [open, setOpen] = useState(false);
@@ -225,7 +340,7 @@ function ItemRow({ item, tint, onEdit, onDelete, onToggleBought }) {
 }
 
 // ─── Category accordion ─────────────────────────────────────
-function CategorySection({ cat, expanded, onToggle, onAdd, onEdit, onDelete, onToggleBought }) {
+function CategorySection({ cat, expanded, onToggle, onAdd, onEdit, onDelete, onToggleBought, onDeleteCategory }) {
   const total = cat.items.reduce((a, i) => a + i.qty * i.price, 0);
   const count = cat.items.length;
   const done = cat.items.filter(i => i.bought).length;
@@ -248,9 +363,21 @@ function CategorySection({ cat, expanded, onToggle, onAdd, onEdit, onDelete, onT
             <div className="kn-cat-progress-fill" style={{ width: (pct * 100) + "%", background: cat.tint }} />
           </div>
         </div>
-        <div className={"kn-cat-chev " + (expanded ? "open" : "")}>
-          <Icon name="chevron" size={18} tint="#9a8b80" />
-        </div>
+        {cat.userCreated ? (
+          <button className="kn-cat-del-btn" aria-label="hapus kategori"
+            onClick={(e) => { e.stopPropagation(); onDeleteCategory(); }}>
+            <Icon name="trash" size={16} tint="#D9858A" />
+          </button>
+        ) : (
+          <div className={"kn-cat-chev " + (expanded ? "open" : "")}>
+            <Icon name="chevron" size={18} tint="#9a8b80" />
+          </div>
+        )}
+        {cat.userCreated && (
+          <div className={"kn-cat-chev " + (expanded ? "open" : "")}>
+            <Icon name="chevron" size={18} tint="#9a8b80" />
+          </div>
+        )}
       </button>
 
       <div className={"kn-cat-body " + (expanded ? "open" : "")}>
@@ -299,7 +426,7 @@ function SparkChart({ data }) {
 }
 
 // ─── Floating Add Button ────────────────────────────────────
-function FloatingAdd({ categories, onPick }) {
+function FloatingAdd({ categories, onPick, onAddCategory }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="kn-fab-wrap">
@@ -319,6 +446,10 @@ function FloatingAdd({ categories, onPick }) {
                 </button>
               ))}
             </div>
+            <button className="kn-add-cat-btn" onClick={() => { setOpen(false); onAddCategory(); }}>
+              <Icon name="plus" size={16} tint="#C97B5C" />
+              <span>Buat kategori baru</span>
+            </button>
           </div>
         </div>
       )}
@@ -437,6 +568,8 @@ function HPLModal({ open, value, onClose, onSave }) {
   );
 }
 
+const DEFAULT_CAT_IDS = new Set(DEFAULT_CATEGORIES.map((c) => c.id));
+
 // ─── Main App ───────────────────────────────────────────────
 export default function KebutuhanApp() {
   const [data, setData] = useState(() => JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)));
@@ -448,6 +581,8 @@ export default function KebutuhanApp() {
   const [filterMode, setFilterMode] = useState("all");
   const [modal, setModal] = useState(null);
   const [confirm, setConfirm] = useState(null);
+  const [catConfirm, setCatConfirm] = useState(null);
+  const [catModalOpen, setCatModalOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [syncState, ping] = useSync();
 
@@ -556,6 +691,47 @@ export default function KebutuhanApp() {
       body: JSON.stringify({ hpl: v }),
     }).then(r => { if (!r.ok) throw new Error(); }));
     showToast("Tanggal HPL diperbarui", "ok");
+  };
+
+  const handleAddCategory = (vals) => {
+    setCatModalOpen(false);
+    const tempId = "tmp_cat_" + Date.now();
+    const newCat = { id: tempId, ...vals, items: [], userCreated: true };
+    setData((prev) => [...prev, newCat]);
+    setExpanded((prev) => new Set([...prev, tempId]));
+
+    ping(
+      fetch("/api/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(vals),
+      })
+        .then((r) => r.json())
+        .then((created) => {
+          setData((prev) =>
+            prev.map((c) => (c.id === tempId ? { ...c, id: created.id } : c))
+          );
+          setExpanded((prev) => {
+            const next = new Set(prev);
+            next.delete(tempId);
+            next.add(created.id);
+            return next;
+          });
+        })
+    );
+    showToast("Kategori ditambahkan", "ok");
+  };
+
+  const handleDeleteCategory = () => {
+    const { cat } = catConfirm;
+    setData((prev) => prev.filter((c) => c.id !== cat.id));
+    setCatConfirm(null);
+    ping(
+      fetch(`/api/categories/${cat.id}`, { method: "DELETE" }).then((r) => {
+        if (!r.ok) throw new Error();
+      })
+    );
+    showToast("Kategori dihapus", "del");
   };
 
   const resetData = () => {
@@ -672,6 +848,7 @@ export default function KebutuhanApp() {
               onEdit={(item) => setModal({ catId: cat.id, item })}
               onDelete={(item) => setConfirm({ catId: cat.id, item })}
               onToggleBought={(item) => handleToggleBought(cat.id, item)}
+              onDeleteCategory={() => setCatConfirm({ cat })}
             />
           ))}
 
@@ -687,7 +864,8 @@ export default function KebutuhanApp() {
       </div>
 
       {/* FAB — fixed inside .kn-root because of translateZ(0) */}
-      <FloatingAdd categories={data} onPick={(catId) => setModal({ catId })} />
+      <FloatingAdd categories={data} onPick={(catId) => setModal({ catId })}
+        onAddCategory={() => setCatModalOpen(true)} />
 
       {/* Modals & Toast */}
       <ItemModal open={!!modal} initial={modal?.item}
@@ -695,6 +873,10 @@ export default function KebutuhanApp() {
         onClose={() => setModal(null)} onSave={handleSave} />
       <ConfirmModal open={!!confirm} itemName={confirm?.item.name}
         onClose={() => setConfirm(null)} onConfirm={handleDelete} />
+      <ConfirmCategoryModal open={!!catConfirm} catName={catConfirm?.cat.name}
+        itemCount={catConfirm?.cat.items.length ?? 0}
+        onClose={() => setCatConfirm(null)} onConfirm={handleDeleteCategory} />
+      <CategoryModal open={catModalOpen} onClose={() => setCatModalOpen(false)} onSave={handleAddCategory} />
       <Toast msg={toast?.msg} kind={toast?.kind} />
       <HPLModal open={hplEditOpen} value={hpl}
         onClose={() => setHplEditOpen(false)} onSave={handleHplSave} />

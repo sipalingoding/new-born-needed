@@ -1195,3 +1195,78 @@ input[type="date"].kn-input {
   font-family: inherit;
   color: var(--ink);
 }
+
+/* ─── Category delete button ─────── */
+.kn-cat-del-btn {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(217, 133, 138, 0.25);
+  background: rgba(217, 133, 138, 0.08);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.kn-cat-del-btn:hover { background: rgba(217, 133, 138, 0.18); }
+
+/* ─── FAB: add category button ───── */
+.kn-add-cat-btn {
+  width: 100%;
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px;
+  border-radius: 14px;
+  border: 1.5px dashed rgba(201, 123, 92, 0.4);
+  background: rgba(201, 123, 92, 0.05);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.kn-add-cat-btn:hover {
+  border-style: solid;
+  background: rgba(201, 123, 92, 0.10);
+}
+
+/* ─── Category modal: color grid ─── */
+.kn-color-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.kn-color-swatch {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.kn-color-swatch:hover { transform: scale(1.1); }
+.kn-color-swatch.selected { transform: scale(1.1); }
+
+/* ─── Category modal: icon grid ──── */
+.kn-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.kn-icon-pick {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.kn-icon-pick:hover { border-color: var(--muted); background: var(--bg2); }
+.kn-icon-pick.selected { border-width: 2px; }

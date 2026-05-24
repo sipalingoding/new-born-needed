@@ -8,14 +8,14 @@ export async function GET() {
   try {
     await ensureSetup();
 
-    const rows = await sql`
-      SELECT * FROM kn_items ORDER BY category_id, sort_order, id
-    `;
+    const [rows, userCatRows] = await Promise.all([
+      sql`SELECT * FROM kn_items ORDER BY category_id, sort_order, id`,
+      sql`SELECT * FROM kn_categories ORDER BY sort_order, id`,
+    ]);
 
-    const categories = DEFAULT_CATEGORIES.map((cat) => ({
-      ...cat,
-      items: rows
-        .filter((r) => r.category_id === cat.id)
+    const mapItems = (catId) =>
+      rows
+        .filter((r) => r.category_id === catId)
         .map((r) => ({
           id: r.id,
           name: r.name,
@@ -26,8 +26,20 @@ export async function GET() {
           icon: r.icon,
           link: r.link,
           bought: r.bought,
-        })),
-    }));
+        }));
+
+    const categories = [
+      ...DEFAULT_CATEGORIES.map((cat) => ({ ...cat, items: mapItems(cat.id) })),
+      ...userCatRows.map((c) => ({
+        id: c.id,
+        name: c.name,
+        tagline: c.tagline,
+        icon: c.icon,
+        tint: c.tint,
+        items: mapItems(c.id),
+        userCreated: true,
+      })),
+    ];
 
     return NextResponse.json(categories);
   } catch (e) {
